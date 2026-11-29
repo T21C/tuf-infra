@@ -100,6 +100,13 @@ require_value "$canary_dir/cdn.env" PACK_DOWNLOAD_MAX_CONCURRENT_JOBS 2
 require_value "$canary_dir/cdn.env" PACK_DOWNLOAD_PARALLELISM 4
 require_value "$canary_dir/cdn.env" CDN_7Z_THREADS 2
 
+canary_mail_from=$(value_of "$canary_dir/api.env" CF_MAIL_FROM_EMAIL)
+[[ $canary_mail_from =~ ^[^@[:space:]]+@mail\.tuforums\.com$ ]] || \
+  fail "CF_MAIL_FROM_EMAIL in canary api.env must be an address on mail.tuforums.com"
+if /usr/bin/grep -qE '^MAILERSEND_' "$canary_dir/api.env"; then
+  fail "canary api.env still has MAILERSEND_* keys; mail uses CF_MAIL_API_TOKEN and CF_MAIL_FROM_EMAIL"
+fi
+
 canary_render_mode=$(value_of "$canary_dir/api.env" THUMBNAIL_RENDER_MODE)
 [[ $canary_render_mode == local || $canary_render_mode == queue ]] || \
   fail "THUMBNAIL_RENDER_MODE in canary api.env must be local or queue"

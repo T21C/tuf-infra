@@ -48,15 +48,22 @@ API config. Switch the production API to `queue` only after the worker healthche
 passes. It also installs `badge-worker.env` and `bilibili-proxy.env`, and adds `LOCAL_BILIBILI_PROXY_URL`
 plus `HEALTH_BILIBILI_PROXY_URL` when those keys are missing. Missing level-request
 webhook keys are added empty: `RERATE_REQUEST_WEBHOOK`, `CURATION_REQUEST_WEBHOOK`,
-`CURATION_RERATE_WEBHOOK`, `RERATE_REQ_ECHO_WEBHOOK`, `INFO_REQ_ECHO_WEBHOOK`, and
-`TAG_REQ_ECHO_WEBHOOK`. Fill those Discord webhook URLs in `api.env` before using
-the request posts. Echo URLs notify staff of new rerate, info-change, and tag
-requests. The rerate webhook must target a forum or media channel.
+`CURATION_RERATE_WEBHOOK`, `RERATE_REQ_ECHO_WEBHOOK`, `INFO_REQ_ECHO_WEBHOOK`,
+`TAG_REQ_ECHO_WEBHOOK`, and `PASS_SUBMISSION_RADAR_WEBHOOK_URL`. Fill those Discord
+webhook URLs in `api.env` before using the request posts. Echo URLs notify staff of
+new rerate, info-change, and tag requests. `PASS_SUBMISSION_RADAR_WEBHOOK_URL` is
+the pass-decline radar. The rerate webhook must target a forum or media channel.
 Missing rerate-thread mention roles are also added empty: `RATING_ADVISOR_ROLE_ID`
 and `UNIVERSAL_RATER_ROLE_ID`. Fill both before new rerate threads should ping those roles.
 `TOTP_ENCRYPTION_KEY` is required in `api.env` (32-byte key, base64; `openssl rand -base64 32`).
 `tuf-config-check` rejects a missing or placeholder value. Set it before syncing this revision.
 Do not rotate it after authenticator secrets exist. Canary inherits the production key.
+
+Transactional mail uses Cloudflare Email Sending. Set `CF_MAIL_API_TOKEN` in `api.env`
+before syncing this revision. Sync inserts `CF_MAIL_FROM_EMAIL=noreply@mail.tuforums.com`
+when that key is missing. The address must be on `mail.tuforums.com`. `CF_ACCOUNT_ID` in
+`storage.env` is the sending account. Delete any `MAILERSEND_*` lines in the same edit;
+`tuf-config-check` rejects them. Canary inherits both Cloudflare mail values.
 
 ## Thumbnail worker rollout
 

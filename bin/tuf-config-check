@@ -61,6 +61,13 @@ for name in "${config_names[@]}"; do
   fi
 done
 
+mail_from=$(value_of "$config_dir/api.env" CF_MAIL_FROM_EMAIL)
+[[ $mail_from =~ ^[^@[:space:]]+@mail\.tuforums\.com$ ]] || \
+  fail "CF_MAIL_FROM_EMAIL in $config_dir/api.env must be an address on mail.tuforums.com"
+if /usr/bin/grep -qE '^MAILERSEND_' "$config_dir/api.env"; then
+  fail "$config_dir/api.env still has MAILERSEND_* keys; mail uses CF_MAIL_API_TOKEN and CF_MAIL_FROM_EMAIL"
+fi
+
 render_mode=$(value_of "$config_dir/api.env" THUMBNAIL_RENDER_MODE)
 [[ $render_mode == local || $render_mode == queue ]] || \
   fail "THUMBNAIL_RENDER_MODE in $config_dir/api.env must be local or queue"
